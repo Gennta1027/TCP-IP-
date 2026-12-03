@@ -1,7 +1,12 @@
 [
   { "word": "algorithm", "meaning": "演算法" },
-  { "word": "latency", "meaning": "延遲時間" },
-  { "word": "protocol", "meaning": "通訊協定" },
+  { "word": "cost", "meaning": "成本" },
+  { "word": "finish", "meaning": "完成" },
   { "word": "variable", "meaning": "變數" },
-  { "word": "network", "meaning": "網路" }
+  { "word": "internet", "meaning": "網路" },
+  { "word": "sunset", "meaning": "日落" },
+  { "word": "lady", "meaning": "女士" },
+  { "word": "gift", "meaning": "禮物" },
+  { "word": "news", "meaning": "新聞" },
+  { "word": "oil", "meaning": "油" },
 ]
