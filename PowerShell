@@ -1,0 +1,5 @@
+server
+python -m server.server
+
+client
+python -m client.client
