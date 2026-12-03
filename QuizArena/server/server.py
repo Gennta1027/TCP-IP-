@@ -19,8 +19,8 @@ from typing import List, Optional
 from server.protocol import recv_json, send_json
 from server.word_manager import MatchResult, WordManager
 
-ROUND_SEC = 15
-TOTAL_SEC = 180
+ROUND_SEC = 30
+TOTAL_SEC = 210
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_DATA_FILE = os.path.join(BASE_DIR, "data", "words.json")
