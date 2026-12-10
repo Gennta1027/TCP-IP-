@@ -1,0 +1,402 @@
+[
+  {
+    "word": "mountain",
+    "meaning": "山"
+  },
+  {
+    "word": "river",
+    "meaning": "河流"
+  },
+  {
+    "word": "ocean",
+    "meaning": "海洋"
+  },
+  {
+    "word": "forest",
+    "meaning": "森林"
+  },
+  {
+    "word": "tree",
+    "meaning": "樹"
+  },
+  {
+    "word": "flower",
+    "meaning": "花"
+  },
+  {
+    "word": "grass",
+    "meaning": "草"
+  },
+  {
+    "word": "leaf",
+    "meaning": "葉子"
+  },
+  {
+    "word": "sun",
+    "meaning": "太陽"
+  },
+  {
+    "word": "moon",
+    "meaning": "月亮"
+  },
+  {
+    "word": "star",
+    "meaning": "星星"
+  },
+  {
+    "word": "sky",
+    "meaning": "天空"
+  },
+  {
+    "word": "cloud",
+    "meaning": "雲"
+  },
+  {
+    "word": "rain",
+    "meaning": "雨"
+  },
+  {
+    "word": "snow",
+    "meaning": "雪"
+  },
+  {
+    "word": "wind",
+    "meaning": "風"
+  },
+  {
+    "word": "storm",
+    "meaning": "暴風雨"
+  },
+  {
+    "word": "thunder",
+    "meaning": "雷"
+  },
+  {
+    "word": "lightning",
+    "meaning": "閃電"
+  },
+  {
+    "word": "rainbow",
+    "meaning": "彩虹"
+  },
+  {
+    "word": "fog",
+    "meaning": "霧"
+  },
+  {
+    "word": "mist",
+    "meaning": "薄霧"
+  },
+  {
+    "word": "dew",
+    "meaning": "露水"
+  },
+  {
+    "word": "frost",
+    "meaning": "霜"
+  },
+  {
+    "word": "ice",
+    "meaning": "冰"
+  },
+  {
+    "word": "glacier",
+    "meaning": "冰川"
+  },
+  {
+    "word": "volcano",
+    "meaning": "火山"
+  },
+  {
+    "word": "earthquake",
+    "meaning": "地震"
+  },
+  {
+    "word": "island",
+    "meaning": "島嶼"
+  },
+  {
+    "word": "peninsula",
+    "meaning": "半島"
+  },
+  {
+    "word": "coast",
+    "meaning": "海岸"
+  },
+  {
+    "word": "beach",
+    "meaning": "海灘"
+  },
+  {
+    "word": "wave",
+    "meaning": "海浪"
+  },
+  {
+    "word": "tide",
+    "meaning": "潮汐"
+  },
+  {
+    "word": "coral",
+    "meaning": "珊瑚"
+  },
+  {
+    "word": "reef",
+    "meaning": "暗礁"
+  },
+  {
+    "word": "lake",
+    "meaning": "湖泊"
+  },
+  {
+    "word": "pond",
+    "meaning": "池塘"
+  },
+  {
+    "word": "stream",
+    "meaning": "溪流"
+  },
+  {
+    "word": "waterfall",
+    "meaning": "瀑布"
+  },
+  {
+    "word": "spring",
+    "meaning": "泉水"
+  },
+  {
+    "word": "valley",
+    "meaning": "山谷"
+  },
+  {
+    "word": "canyon",
+    "meaning": "峽谷"
+  },
+  {
+    "word": "cliff",
+    "meaning": "懸崖"
+  },
+  {
+    "word": "cave",
+    "meaning": "洞穴"
+  },
+  {
+    "word": "desert",
+    "meaning": "沙漠"
+  },
+  {
+    "word": "oasis",
+    "meaning": "綠洲"
+  },
+  {
+    "word": "dune",
+    "meaning": "沙丘"
+  },
+  {
+    "word": "plain",
+    "meaning": "平原"
+  },
+  {
+    "word": "meadow",
+    "meaning": "草地"
+  },
+  {
+    "word": "swamp",
+    "meaning": "沼澤"
+  },
+  {
+    "word": "jungle",
+    "meaning": "叢林"
+  },
+  {
+    "word": "soil",
+    "meaning": "土壤"
+  },
+  {
+    "word": "rock",
+    "meaning": "岩石"
+  },
+  {
+    "word": "stone",
+    "meaning": "石頭"
+  },
+  {
+    "word": "sand",
+    "meaning": "沙子"
+  },
+  {
+    "word": "mud",
+    "meaning": "泥巴"
+  },
+  {
+    "word": "mineral",
+    "meaning": "礦物"
+  },
+  {
+    "word": "crystal",
+    "meaning": "水晶"
+  },
+  {
+    "word": "root",
+    "meaning": "根"
+  },
+  {
+    "word": "branch",
+    "meaning": "樹枝"
+  },
+  {
+    "word": "trunk",
+    "meaning": "樹幹"
+  },
+  {
+    "word": "bark",
+    "meaning": "樹皮"
+  },
+  {
+    "word": "seed",
+    "meaning": "種子"
+  },
+  {
+    "word": "petal",
+    "meaning": "花瓣"
+  },
+  {
+    "word": "pollen",
+    "meaning": "花粉"
+  },
+  {
+    "word": "moss",
+    "meaning": "苔蘚"
+  },
+  {
+    "word": "fern",
+    "meaning": "蕨類"
+  },
+  {
+    "word": "bamboo",
+    "meaning": "竹子"
+  },
+  {
+    "word": "pine",
+    "meaning": "松樹"
+  },
+  {
+    "word": "oak",
+    "meaning": "橡樹"
+  },
+  {
+    "word": "maple",
+    "meaning": "楓樹"
+  },
+  {
+    "word": "willow",
+    "meaning": "柳樹"
+  },
+  {
+    "word": "cactus",
+    "meaning": "仙人掌"
+  },
+  {
+    "word": "mushroom",
+    "meaning": "蘑菇"
+  },
+  {
+    "word": "bird",
+    "meaning": "鳥"
+  },
+  {
+    "word": "eagle",
+    "meaning": "老鷹"
+  },
+  {
+    "word": "owl",
+    "meaning": "貓頭鷹"
+  },
+  {
+    "word": "butterfly",
+    "meaning": "蝴蝶"
+  },
+  {
+    "word": "bee",
+    "meaning": "蜜蜂"
+  },
+  {
+    "word": "ant",
+    "meaning": "螞蟻"
+  },
+  {
+    "word": "dragonfly",
+    "meaning": "蜻蜓"
+  },
+  {
+    "word": "firefly",
+    "meaning": "螢火蟲"
+  },
+  {
+    "word": "frog",
+    "meaning": "青蛙"
+  },
+  {
+    "word": "turtle",
+    "meaning": "烏龜"
+  },
+  {
+    "word": "snake",
+    "meaning": "蛇"
+  },
+  {
+    "word": "fish",
+    "meaning": "魚"
+  },
+  {
+    "word": "whale",
+    "meaning": "鯨魚"
+  },
+  {
+    "word": "dolphin",
+    "meaning": "海豚"
+  },
+  {
+    "word": "shark",
+    "meaning": "鯊魚"
+  },
+  {
+    "word": "deer",
+    "meaning": "鹿"
+  },
+  {
+    "word": "fox",
+    "meaning": "狐狸"
+  },
+  {
+    "word": "wolf",
+    "meaning": "狼"
+  },
+  {
+    "word": "bear",
+    "meaning": "熊"
+  },
+  {
+    "word": "squirrel",
+    "meaning": "松鼠"
+  },
+  {
+    "word": "sunrise",
+    "meaning": "日出"
+  },
+  {
+    "word": "sunset",
+    "meaning": "日落"
+  },
+  {
+    "word": "aurora",
+    "meaning": "極光"
+  },
+  {
+    "word": "ecosystem",
+    "meaning": "生態系統"
+  },
+  {
+    "word": "wildlife",
+    "meaning": "野生動植物"
+  }
+]
