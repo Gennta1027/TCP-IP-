@@ -47,65 +47,65 @@
                                                            			  +-------------------+
 															 
 
-協定設計
-	1. 訊息格式與黏包處理	
-	本系統在 TCP 傳輸層之上，採用 UTF-8 編碼的 JSON + 換行符（\n） 作為應用層訊息邊界（Newline-delimited JSON）。
-	由於 TCP 屬於位元組串流（Stream）協定，連續發送多筆資料時可能發生「黏包（多個 JSON 黏在一起）」或「半包（單一 JSON 被拆成多次 recv）」現象。為此，protocol.py 中的				recv_json() 為每個連線維護一個 bytearray 緩衝區，持續讀取網路資料並尋找 \n 分隔符，每次僅切出一筆完整的 JSON 字串進行 json.loads() 解析，確保封包邊界精準無誤。
-	2. 訊息類型與 JSON 範例
-	Client → Server（客戶端請求）: 
-		加入大廳 (join)：連線建立後送出玩家暱稱。
-		{
-		"type": "join", "name": "Player1"
-		}
-		提交搶答 (answer)：玩家直接輸入英文單字作答。
-		{
-		"type": "answer", "text": "algorithm"
-		}
-		新增單字 (add_word)：玩家輸入 /add 單字|中文 擴充題庫。
-		{
-		"type": "add_word", "word": "socket", "meaning": "通訊端"
-		}
-		查詢統計 (stats)：玩家輸入 /stats 查詢熱門單字出題次數。
-		{
-		"type": "stats"
-		}
-	Server → Client（伺服器回應與廣播）：
-	系統提示 (info)：通知大廳等待狀態、答錯提示或指令執行結果。
-	{
-	"type": "info", "message": "歡迎 Player1，等待另一位玩家..."
-	}
-	發送新題目 (question)：向房間內兩位玩家廣播當前回合數、中文釋義與剩餘秒數。
-	{
-	"type": "question", "round": 1, "meaning": "演算法", "round_sec": 30, "total_left": 210
-	}
-	搶答得分 (win)：廣播該回合答對者、正解與最新比數。
-	{
-	"type": "win", "winner": "Player1", "answer": "algorithm", "meaning": "演算法", "scores": {"Player1": 1, "Player2": 0}, "total_left": 198
-	}
-	回合逾時 (timeout)：單題限時內無人答對時公佈正解。
-	{
-	"type": "timeout", "answer": "algorithm", "meaning": "演算法", "scores": {"Player1": 0, "Player2": 0}, "total_left": 180
-	}
-	對戰結束 (game_over)：傳送結束原因、優勝者、最終比分與雙方錯題紀錄。
-	{
-	"type": "game_over", "reason": "3 分鐘時間到！", "winner": "Player1", "is_tie": false, "scores": {"Player1": 3, "Player2": 1}, "wrong": {"Player1": [], 				"Player2": [{"word": "algorithm", "meaning": "演算法", "guess": "(逾時)"}]}
-	}
-	錯誤通知 (error)：當協定握手失敗或房間已滿時通知客戶端並斷開連線。
-	{
-	"type": "error", "message": "已有兩位玩家對戰中，請稍後再試。"
-	}
-
-安裝與執行
-	需求
-	- Python 3.7+
+協定設計  
+	1. 訊息格式與黏包處理	  
+	本系統在 TCP 傳輸層之上，採用 UTF-8 編碼的 JSON + 換行符（\n） 作為應用層訊息邊界（Newline-delimited JSON）。  
+	由於 TCP 屬於位元組串流（Stream）協定，連續發送多筆資料時可能發生「黏包（多個 JSON 黏在一起）」或「半包（單一 JSON 被拆成多次 recv）」現象。為此，protocol.py 中的recv_json() 為每個連線維護一個 bytearray 緩衝區，持續讀取網路資料並尋找 \n 分隔符，每次僅切出一筆完整的 JSON 字串進行 json.loads() 解析，確保封包邊界精準無誤。  
+	2. 訊息類型與 JSON 範例  
+	Client → Server（客戶端請求）:   
+		加入大廳 (join)：連線建立後送出玩家暱稱。  
+		{  
+		"type": "join", "name": "Player1"  
+		}  
+		提交搶答 (answer)：玩家直接輸入英文單字作答。  
+		{  
+		"type": "answer", "text": "algorithm"  
+		}  
+		新增單字 (add_word)：玩家輸入 /add 單字|中文 擴充題庫。  
+		{  
+		"type": "add_word", "word": "socket", "meaning": "通訊端"  
+		}  
+		查詢統計 (stats)：玩家輸入 /stats 查詢熱門單字出題次數。  
+		{  
+		"type": "stats"  
+		}  
+	Server → Client（伺服器回應與廣播）：  
+	系統提示 (info)：通知大廳等待狀態、答錯提示或指令執行結果。  
+	{  
+	"type": "info", "message": "歡迎 Player1，等待另一位玩家..."  
+	}  
+	發送新題目 (question)：向房間內兩位玩家廣播當前回合數、中文釋義與剩餘秒數。  
+	{  
+	"type": "question", "round": 1, "meaning": "演算法", "round_sec": 30, "total_left": 210  
+	}  
+	搶答得分 (win)：廣播該回合答對者、正解與最新比數。  
+	{  
+	"type": "win", "winner": "Player1", "answer": "algorithm", "meaning": "演算法", "scores": {"Player1": 1, "Player2": 0}, "total_left": 198  
+	}  
+	回合逾時 (timeout)：單題限時內無人答對時公佈正解。  
+	{  
+	"type": "timeout", "answer": "algorithm", "meaning": "演算法", "scores": {"Player1": 0, "Player2": 0}, "total_left": 180  
+	}  
+	對戰結束 (game_over)：傳送結束原因、優勝者、最終比分與雙方錯題紀錄。  
+	{  
+	"type": "game_over", "reason": "3 分鐘時間到！", "winner": "Player1", "is_tie": false, "scores": {"Player1": 3, "Player2": 1}, "wrong": {"Player1": [], "Player2": [{"word": "algorithm", "meaning": "演算法", "guess": "(逾時)"}]}  
+	}  
+	錯誤通知 (error)：當協定握手失敗或房間已滿時通知客戶端並斷開連線。  
+	{  
+	"type": "error", "message": "已有兩位玩家對戰中，請稍後再試。"  
+	}  
+  
+安裝與執行  
+	需求  
+	- Python 3.7+  
 	
-測試結果:
-[放入測試截圖與數據]
+測試結果:  
+[放入測試截圖與數據]  
 
-未來改進方向
-- [ ] [改進項目1]
-- [ ] [改進項目2]
+未來改進方向  
+- [ ] [改進項目1]  
+- [ ] [改進項目2]  
 
-參考資料
-- Foundations of Python Network Programming
+參考資料  
+- Foundations of Python Network Programming  
 - [其他參考]
