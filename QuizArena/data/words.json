@@ -8,5 +8,15 @@
   { "word": "lady", "meaning": "女士" },
   { "word": "gift", "meaning": "禮物" },
   { "word": "news", "meaning": "新聞" },
-  { "word": "oil", "meaning": "油" }
+  { "word": "cellphone", "meaning": "手機" },
+  { "word": "virtual", "meaning": "虛擬" },
+  { "word": "animation", "meaning": "動畫" },
+  { "word": "computer", "meaning": "電腦" },
+  { "word": "oil", "meaning": "油" },
+  { "word": "engineer", "meaning": "工程師" },
+  { "word": "mouse", "meaning": "滑鼠" },
+  { "word": "screen", "meaning": "螢幕" },
+  { "word": "game", "meaning": "遊戲" },
+  { "word": "robot", "meaning": "機器人" },
+  { "word": "artificial", "meaning": "人造的" }
 ]
