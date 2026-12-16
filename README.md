@@ -29,28 +29,28 @@
 		- QuizArena/server/protocol.py：定義應用層通訊協定與封包收發函式 send_json() 及 recv_json()。  
 		- QuizArena/server/word_manager.py：包含 WordManager（執行緒安全的題庫載入、新增存檔、不重複隨機抽題與出題次數統計）與 MatchResult（即時計分、錯題去重記錄與勝負結算摘要）。  
 		- QuizArena/client/client.py：玩家端程式，採雙執行緒架構，主執行緒負責讀取鍵盤輸入並解析指令，背景執行緒 listener 持續監聽並顯示伺服器推播的訊息。  
-		- QuizArena/data/words.json：JSON 格式的單字題庫檔，內建 algorithm、cost、finish、variable、internet 等 10 組初始單字與中文釋義。  
-__ 系統運作流程圖  
+		- QuizArena/data/words.json：JSON 格式的單字題庫檔，內建 algorithm、cost、finish、variable、internet 等 10 組初始單字與中文釋義。
+## 系統運作流程圖  
 	
 		+-------------------+         TCP Socket (Port 1060)         +-------------------+
 		|   Client 1 (玩家)  | <====================================> |                   |
 		|  - 主執行緒: 輸入   |        JSON + '\n' 雙向訊息串流         |    QuizServer     |
 		|  - 背景執行緒: 監聽 |                                        |  - 大廳配對管理    |
 		+-------------------+                                         |  - 指令分派處理    |
-                                                           		  +---------+---------+
+                                                      		    +---------+---------+
 		+-------------------+         TCP Socket (Port 1060)                   | 配對成功開啟房間
 		|   Client 2 (玩家)  | <====================================>           v
 		|  - 主執行緒: 輸入   |        JSON + '\n' 雙向訊息串流         +-------------------+
 		|  - 背景執行緒: 監聽 |                                        |     MatchRoom     |
 		+-------------------+                                         |  - 回合計時與搶答  |
-                                                             	  |  - 廣播題目與結算  |
-                                                          		      +---------+---------+
+                                                              	     |  - 廣播題目與結算  |
+                                                          		   +---------+---------+
                                                                        | 抽題 / 統計 / 存檔
                                                                   			     v
                                                              		  +-------------------+
                                                             		  |    WordManager    |
-                                                           			  |  (data/words.json)|
-                                                           			  +-------------------+
+                                                           		  |  (data/words.json)|
+                                                           		  +-------------------+
 															 
 
 協定設計  
