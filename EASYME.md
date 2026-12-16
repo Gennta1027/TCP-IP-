@@ -20,7 +20,6 @@
 	- 對戰結束自動統計得分、判定勝負並條列雙方錯題與錯誤作答內容
   
 ## 系統架構  
-### 專案目錄與模組職責  
 ```mermaid
 flowchart TD
     %% 樣式設定
@@ -100,49 +99,30 @@ flowchart TD
 ### 訊息格式與黏包處理	  
 在 TCP 傳輸層之上採用 UTF-8 編碼的 JSON + 換行符（\n） 作為訊息邊界，並透過 recv_json() 的緩衝區切分資料，解決 TCP 黏包與半包問題。  
 ### 範例
-Client → Server（客戶端請求）:   
-		加入大廳 (join)：連線建立後送出玩家暱稱。  
-		{  
-		"type": "join", "name": "Player1"  
-		}  
-		提交搶答 (answer)：玩家直接輸入英文單字作答。  
-		{  
-		"type": "answer", "text": "algorithm"  
-		}  
-		新增單字 (add_word)：玩家輸入 /add 單字|中文 擴充題庫。  
-		{  
-		"type": "add_word", "word": "socket", "meaning": "通訊端"  
-		}  
-		查詢統計 (stats)：玩家輸入 /stats 查詢熱門單字出題次數。  
-		{  
-		"type": "stats"  
-		}  
-	Server → Client（伺服器回應與廣播）：  
-		系統提示 (info)：通知大廳等待狀態、答錯提示或指令執行結果。  
-		{  
-		"type": "info", "message": "歡迎 Player1，等待另一位玩家..."  
-		}  
-		發送新題目 (question)：向房間內兩位玩家廣播當前回合數、中文釋義與剩餘秒數。  
-		{  
-		"type": "question", "round": 1, "meaning": "演算法", "round_sec": 30, "total_left": 210  
-		}  
-		搶答得分 (win)：廣播該回合答對者、正解與最新比數。  
-		{  
-		"type": "win", "winner": "Player1", "answer": "algorithm", "meaning": "演算法", "scores": {"Player1": 1, "Player2": 0}, "total_left": 198  
-		}  
-		回合逾時 (timeout)：單題限時內無人答對時公佈正解。  
-		{  
-		"type": "timeout", "answer": "algorithm", "meaning": "演算法", "scores": {"Player1": 0, "Player2": 0}, "total_left": 180  
-		}  
-		對戰結束 (game_over)：傳送結束原因、優勝者、最終比分與雙方錯題紀錄。  
-		{  
-		"type": "game_over", "reason": "3 分鐘時間到！", "winner": "Player1", "is_tie": false, "scores": {"Player1": 3, "Player2": 1}, "wrong": {"Player1": [], "Player2": [{"word": "algorithm", "meaning": "演算法", "guess": "(逾時)"}]}  
-		}  
-		錯誤通知 (error)：當協定握手失敗或房間已滿時通知客戶端並斷開連線。  
-		{  
-		"type": "error", "message": "已有兩位玩家對戰中，請稍後再試。"  
-		}  
-  
+- 玩家加入（Client → Server）：  
+  {  
+  "type": "join", "name": "Player1"  
+  }
+- 發送題目（Server → Client）：  
+  {  
+  "type": "question", "round": 1, "meaning": "演算法", "round_sec": 30, "total_left": 210  
+  }
+- 提交搶答（Client → Server）：  
+  {  
+  "type": "answer", "text": "algorithm"  
+  }
+- 搶答得分（Server → Client）：  
+  {  
+  "type": "win", "winner": "Player1", "answer": "algorithm", "meaning": "演算法", "scores": {"Player1": 1, "Player2": 0}, "total_left": 198  
+  }
+- 新增題庫（Client → Server）：  
+  {  
+  "type": "add_word", "word": "socket", "meaning": "通訊端"  
+  }
+- 對戰結束（Server → Client）：  
+  {  
+  "type": "game_over", "reason": "3 分鐘時間到！", "winner": "Player1", "is_tie": false, "scores": {"Player1": 3, "Player2": 1}, "wrong": {...}  
+  }
 ## 安裝與執行  
 需求  
 - Python 3.7+  
