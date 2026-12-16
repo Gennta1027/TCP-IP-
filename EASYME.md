@@ -32,7 +32,7 @@ flowchart TD
 
     %% 系統啟動階段
     subgraph Init ["1. 系統啟動與連線"]
-        S_Start([啟動伺服器 server.py<br>監聽 0.0.0.0:1060]):::server
+        S_Start(["啟動伺服器 server.py<br>監聽 0.0.0.0:1060"]):::server
         C1["Client 1 連線並傳送 join"]:::client
         C2["Client 2 連線並傳送 join"]:::client
         Lobby{"伺服器大廳配對"}:::server
@@ -56,16 +56,16 @@ flowchart TD
         Pick["隨機抽選單字"]:::data
         SendQ["廣播題目: 中文釋義 & 剩餘秒數"]:::match
         Listen{"等待玩家輸入 / 倒數計時"}:::match
-        
+
         CheckAns{"玩家作答與正解比對?"}:::match
         Correct["率先答對: 該員得 1 分<br>廣播正解與即時比數"]:::match
         Wrong["答錯: 記錯題、提示繼續作答"]:::client
-        Timeout["30秒無人答對: 逾時不計分<br>公佈正解與即時比數"]:::match
+        Timeout["30 秒無人答對: 逾時不計分<br>公佈正解與即時比數"]:::match
     end
 
     Rule --> Pick
     Pick --> SendQ --> Listen
-    
+
     %% 作答分支
     Listen -- "收到作答" --> CheckAns
     CheckAns -- "答對" --> Correct
@@ -75,7 +75,7 @@ flowchart TD
     %% 回合結束判定
     subgraph CheckPhase ["4. 遊戲狀態與時間判定"]
         NextRound{"總時間未滿 210 秒<br>且雙方連線正常?"}:::server
-        EndReason["判定結束原因:<br>時間到 / 玩家斷線 / 題庫出完"]:::finish
+        EndReason["判定結束原因:<br>時間到 / 玩家斷線"]:::finish
         GameOver["結算總分、判定勝負<br>編譯錯題本並廣播 game_over"]:::finish
         End(["對戰結束: 顯示得分與錯題回顧"]):::finish
     end
@@ -94,3 +94,68 @@ flowchart TD
     end
 
     C1 & C2 -.-> CmdAdd & CmdStats & CmdQuit
+```
+
+## 協定設計  
+### 訊息格式與黏包處理	  
+在 TCP 傳輸層之上採用 UTF-8 編碼的 JSON + 換行符（\n） 作為訊息邊界，並透過 recv_json() 的緩衝區切分資料，解決 TCP 黏包與半包問題。  
+### 範例
+Client → Server（客戶端請求）:   
+		加入大廳 (join)：連線建立後送出玩家暱稱。  
+		{  
+		"type": "join", "name": "Player1"  
+		}  
+		提交搶答 (answer)：玩家直接輸入英文單字作答。  
+		{  
+		"type": "answer", "text": "algorithm"  
+		}  
+		新增單字 (add_word)：玩家輸入 /add 單字|中文 擴充題庫。  
+		{  
+		"type": "add_word", "word": "socket", "meaning": "通訊端"  
+		}  
+		查詢統計 (stats)：玩家輸入 /stats 查詢熱門單字出題次數。  
+		{  
+		"type": "stats"  
+		}  
+	Server → Client（伺服器回應與廣播）：  
+		系統提示 (info)：通知大廳等待狀態、答錯提示或指令執行結果。  
+		{  
+		"type": "info", "message": "歡迎 Player1，等待另一位玩家..."  
+		}  
+		發送新題目 (question)：向房間內兩位玩家廣播當前回合數、中文釋義與剩餘秒數。  
+		{  
+		"type": "question", "round": 1, "meaning": "演算法", "round_sec": 30, "total_left": 210  
+		}  
+		搶答得分 (win)：廣播該回合答對者、正解與最新比數。  
+		{  
+		"type": "win", "winner": "Player1", "answer": "algorithm", "meaning": "演算法", "scores": {"Player1": 1, "Player2": 0}, "total_left": 198  
+		}  
+		回合逾時 (timeout)：單題限時內無人答對時公佈正解。  
+		{  
+		"type": "timeout", "answer": "algorithm", "meaning": "演算法", "scores": {"Player1": 0, "Player2": 0}, "total_left": 180  
+		}  
+		對戰結束 (game_over)：傳送結束原因、優勝者、最終比分與雙方錯題紀錄。  
+		{  
+		"type": "game_over", "reason": "3 分鐘時間到！", "winner": "Player1", "is_tie": false, "scores": {"Player1": 3, "Player2": 1}, "wrong": {"Player1": [], "Player2": [{"word": "algorithm", "meaning": "演算法", "guess": "(逾時)"}]}  
+		}  
+		錯誤通知 (error)：當協定握手失敗或房間已滿時通知客戶端並斷開連線。  
+		{  
+		"type": "error", "message": "已有兩位玩家對戰中，請稍後再試。"  
+		}  
+  
+## 安裝與執行  
+需求  
+- Python 3.7+  
+	
+## 測試結果:  
+[放入測試截圖與數據]  
+
+未來改進方向  
+- 支援多房間並行對戰
+- 統一前後端計時參數顯示
+- 擴充題庫難度分級與字母提示
+- 圖形化使用者介面（GUI）
+
+參考資料  
+- Foundations of Python Network Programming  
+- [其他參考]
