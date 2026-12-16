@@ -31,73 +31,76 @@
 - QuizArena/client/client.py：玩家端程式，採雙執行緒架構，主執行緒負責讀取鍵盤輸入並解析指令，背景執行緒 listener 持續監聽並顯示伺服器推播的訊息。  
 - QuizArena/data/words.json：JSON 格式的單字題庫檔，內建 algorithm、cost、finish、variable、internet 等 10 組初始單字與中文釋義。
 ## 系統運作流程圖  
-flowchart LR  
-    C1["Client 1 (client.py)"] <-->|"TCP JSON (Port 1060)"| S["QuizServer (server.py)"]  
-    C2["Client 2 (client.py)"] <-->|"TCP JSON (Port 1060)"| S  
-    S -->|"雙人配對開房"| R["MatchRoom (搶答鎖定與計時)"]  
-    R <-->|"抽題 / 寫入 / 統計"| W["WordManager (words.json)"]  
+```mermaid
+flowchart TD
+    %% 樣式設定
+    classDef client fill:#e1f5fe,stroke:#0288d1,stroke-width:2px,color:#01579b;
+    classDef server fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20;
+    classDef match fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#e65100;
+    classDef data fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#4a148c;
+    classDef finish fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#b71c1c;
 
-協定設計  
-	1. 訊息格式與黏包處理	  
-	本系統在 TCP 傳輸層之上，採用 UTF-8 編碼的 JSON + 換行符（\n） 作為應用層訊息邊界（Newline-delimited JSON）。  
-	由於 TCP 屬於位元組串流（Stream）協定，連續發送多筆資料時可能發生「黏包（多個 JSON 黏在一起）」或「半包（單一 JSON 被拆成多次 recv）」現象。為此，protocol.py 中的recv_json() 為每個連線維護一個 bytearray 緩衝區，持續讀取網路資料並尋找 \n 分隔符，每次僅切出一筆完整的 JSON 字串進行 json.loads() 解析，確保封包邊界精準無誤。  
-	2. 訊息類型與 JSON 範例  
-	Client → Server（客戶端請求）:   
-		加入大廳 (join)：連線建立後送出玩家暱稱。  
-		{  
-		"type": "join", "name": "Player1"  
-		}  
-		提交搶答 (answer)：玩家直接輸入英文單字作答。  
-		{  
-		"type": "answer", "text": "algorithm"  
-		}  
-		新增單字 (add_word)：玩家輸入 /add 單字|中文 擴充題庫。  
-		{  
-		"type": "add_word", "word": "socket", "meaning": "通訊端"  
-		}  
-		查詢統計 (stats)：玩家輸入 /stats 查詢熱門單字出題次數。  
-		{  
-		"type": "stats"  
-		}  
-	Server → Client（伺服器回應與廣播）：  
-		系統提示 (info)：通知大廳等待狀態、答錯提示或指令執行結果。  
-		{  
-		"type": "info", "message": "歡迎 Player1，等待另一位玩家..."  
-		}  
-		發送新題目 (question)：向房間內兩位玩家廣播當前回合數、中文釋義與剩餘秒數。  
-		{  
-		"type": "question", "round": 1, "meaning": "演算法", "round_sec": 30, "total_left": 210  
-		}  
-		搶答得分 (win)：廣播該回合答對者、正解與最新比數。  
-		{  
-		"type": "win", "winner": "Player1", "answer": "algorithm", "meaning": "演算法", "scores": {"Player1": 1, "Player2": 0}, "total_left": 198  
-		}  
-		回合逾時 (timeout)：單題限時內無人答對時公佈正解。  
-		{  
-		"type": "timeout", "answer": "algorithm", "meaning": "演算法", "scores": {"Player1": 0, "Player2": 0}, "total_left": 180  
-		}  
-		對戰結束 (game_over)：傳送結束原因、優勝者、最終比分與雙方錯題紀錄。  
-		{  
-		"type": "game_over", "reason": "3 分鐘時間到！", "winner": "Player1", "is_tie": false, "scores": {"Player1": 3, "Player2": 1}, "wrong": {"Player1": [], "Player2": [{"word": "algorithm", "meaning": "演算法", "guess": "(逾時)"}]}  
-		}  
-		錯誤通知 (error)：當協定握手失敗或房間已滿時通知客戶端並斷開連線。  
-		{  
-		"type": "error", "message": "已有兩位玩家對戰中，請稍後再試。"  
-		}  
-  
-安裝與執行  
-	需求  
-	- Python 3.7+  
-	
-測試結果:  
-[放入測試截圖與數據]  
+    %% 系統啟動階段
+    subgraph Init [1. 系統啟動與連線]
+        S_Start([啟動伺服器 server.py<br>監聽 0.0.0.0:1060]):::server
+        C1[Client 1 連線並傳送 join]:::client
+        C2[Client 2 連線並傳送 join]:::client
+        Lobby{伺服器大廳配對}:::server
+    end
 
-未來改進方向  
-- 支援多房間並行對戰
-- 統一前後端計時參數顯示
-- 擴充題庫難度分級與字母提示
-- 圖形化使用者介面（GUI）
+    S_Start --> C1 --> Lobby
+    S_Start --> C2 --> Lobby
 
-參考資料  
-- Foundations of Python Network Programming  
-- [其他參考]
+    %% 配對與對戰初始化
+    subgraph Matchmaking [2. 配對與對戰初始化]
+        Room[建立 MatchRoom 房間執行緒]:::match
+        Load[WordManager 載入題庫 words.json]:::data
+        Rule[廣播對戰開始: 總限時 210秒 / 每題 30秒]:::match
+    end
+
+    Lobby -- "滿 2 人" --> Room
+    Room --> Load --> Rule
+
+    %% 回合核心循環
+    subgraph RoundLoop [3. 回合搶答循環 (單題限時 30 秒)]
+        Pick[隨機抽選單字 (不重複)]:::data
+        SendQ[廣播題目: 中文釋義 & 剩餘秒數]:::match
+        Listen{等待玩家輸入 / 倒數計時}:::match
+        
+        CheckAns{玩家作答與正解比對?}:::match
+        Correct[率先答對: 該員得 1 分<br>廣播正解與即時比數]:::match
+        Wrong[答錯: 記錯題、提示繼續作答]:::client
+        Timeout[30秒無人答對: 逾時不計分<br>公佈正解與即時比數]:::match
+    end
+
+    Rule --> Pick
+    Pick --> SendQ --> Listen
+    
+    %% 作答分支
+    Listen -- "收到作答" --> CheckAns
+    CheckAns -- "答對 (不分大小寫)" --> Correct
+    CheckAns -- "答錯" --> Wrong --> Listen
+    Listen -- "超過 30 秒" --> Timeout
+
+    %% 回合結束判定
+    subgraph CheckPhase [4. 遊戲狀態與時間判定]
+        NextRound{總時間未滿 210 秒<br>且雙方連線正常?}:::server
+        EndReason[判定結束原因:<br>時間到 / 玩家斷線 / 題庫出完]:::finish
+        GameOver[結算總分、判定勝負<br>編譯錯題本並廣播 game_over]:::finish
+        End([對戰結束: 顯示得分與錯題回顧]):::finish
+    end
+
+    Correct --> NextRound
+    Timeout --> NextRound
+
+    NextRound -- "YES" --> Pick
+    NextRound -- "NO" --> EndReason --> GameOver --> End
+
+    %% 輔助指令 (非對戰流程)
+    subgraph Commands [擴充指令 (隨時處理)]
+        CmdAdd["/add 單字|中文<br>新增單字至 words.json"]:::data
+        CmdStats["/stats<br>查詢熱門出題統計"]:::data
+        CmdQuit["/quit<br>主動斷開連線退出"]:::client
+    end
+
+    C1 & C2 -.-> CmdAdd & CmdStats & CmdQuit```
