@@ -1,0 +1,96 @@
+# 專題名稱：猜字競技場
+
+## 作者:   
+- 張弼鈞 - 11403002A  
+- 謝旻翰 - 11403047A  
+- 陳識凱 - 11403142A
+
+## 專題簡介:  
+本專題為基於 Python TCP Socket 開發的雙人即時連線英文單字搶答遊戲，預設通訊埠為 1060。兩位玩家連線配對後，系統由題庫隨機發送中文釋義，率先輸入正確英文單字者得 1 分，最終依總分判定勝負並提供錯題回顧。   
+## 功能特色:  
+- 1v1 即時搶答：
+	- 大廳自動雙人配對開局，答題不分大小寫，答錯可於該回合內重複嘗試。
+- 雙重限時機制：
+	- 具備單題限時與整場總限時，單題逾時無人答對則公佈正解並換題
+- 隨機不重複出題：
+	- 由 words.json 隨機抽題，單場內避免重複出題
+- 即時互動指令：
+	- 支援 /add 單字|中文 擴充題庫、/stats 查看前 5 名熱門單字、/quit 離開對戰
+- 賽後錯題結算：
+	- 對戰結束自動統計得分、判定勝負並條列雙方錯題與錯誤作答內容
+  
+## 系統架構  
+### 專案目錄與模組職責  
+```mermaid
+flowchart TD
+    %% 樣式設定
+    classDef client fill:#e1f5fe,stroke:#0288d1,stroke-width:2px,color:#01579b;
+    classDef server fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20;
+    classDef match fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#e65100;
+    classDef data fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#4a148c;
+    classDef finish fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#b71c1c;
+
+    %% 系統啟動階段
+    subgraph Init [1. 系統啟動與連線]
+        S_Start([啟動伺服器 server.py<br>監聽 0.0.0.0:1060]):::server
+        C1[Client 1 連線並傳送 join]:::client
+        C2[Client 2 連線並傳送 join]:::client
+        Lobby{伺服器大廳配對}:::server
+    end
+
+    S_Start --> C1 --> Lobby
+    S_Start --> C2 --> Lobby
+
+    %% 配對與對戰初始化
+    subgraph Matchmaking [2. 配對與對戰初始化]
+        Room[建立 MatchRoom 房間執行緒]:::match
+        Load[WordManager 載入題庫 words.json]:::data
+        Rule[廣播對戰開始: 總限時 210秒 / 每題 30秒]:::match
+    end
+
+    Lobby -- "滿 2 人" --> Room
+    Room --> Load --> Rule
+
+    %% 回合核心循環
+    subgraph RoundLoop [3. 回合搶答循環 (單題限時 30 秒)]
+        Pick[隨機抽選單字 (不重複)]:::data
+        SendQ[廣播題目: 中文釋義 & 剩餘秒數]:::match
+        Listen{等待玩家輸入 / 倒數計時}:::match
+        
+        CheckAns{玩家作答與正解比對?}:::match
+        Correct[率先答對: 該員得 1 分<br>廣播正解與即時比數]:::match
+        Wrong[答錯: 記錯題、提示繼續作答]:::client
+        Timeout[30秒無人答對: 逾時不計分<br>公佈正解與即時比數]:::match
+    end
+
+    Rule --> Pick
+    Pick --> SendQ --> Listen
+    
+    %% 作答分支
+    Listen -- "收到作答" --> CheckAns
+    CheckAns -- "答對 (不分大小寫)" --> Correct
+    CheckAns -- "答錯" --> Wrong --> Listen
+    Listen -- "超過 30 秒" --> Timeout
+
+    %% 回合結束判定
+    subgraph CheckPhase [4. 遊戲狀態與時間判定]
+        NextRound{總時間未滿 210 秒<br>且雙方連線正常?}:::server
+        EndReason[判定結束原因:<br>時間到 / 玩家斷線 / 題庫出完]:::finish
+        GameOver[結算總分、判定勝負<br>編譯錯題本並廣播 game_over]:::finish
+        End([對戰結束: 顯示得分與錯題回顧]):::finish
+    end
+
+    Correct --> NextRound
+    Timeout --> NextRound
+
+    NextRound -- "YES" --> Pick
+    NextRound -- "NO" --> EndReason --> GameOver --> End
+
+    %% 輔助指令 (非對戰流程)
+    subgraph Commands [擴充指令 (隨時處理)]
+        CmdAdd["/add 單字|中文<br>新增單字至 words.json"]:::data
+        CmdStats["/stats<br>查詢熱門出題統計"]:::data
+        CmdQuit["/quit<br>主動斷開連線退出"]:::client
+    end
+
+    C1 & C2 -.-> CmdAdd & CmdStats & CmdQuit
