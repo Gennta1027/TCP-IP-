@@ -59,6 +59,8 @@ Server → Client：choose_category（提示選類）、question（推送題目�
 <img width="464" height="137" alt="搶答失敗" src="https://github.com/user-attachments/assets/79d5a2c9-c4eb-4176-847d-3485c18d80b2" />
 <img width="427" height="134" alt="答錯與超時" src="https://github.com/user-attachments/assets/8a799287-cd73-4175-8a04-e1e62f56743b" />
 <img width="834" height="269" alt="連線成功與選定單字種類" src="https://github.com/user-attachments/assets/7a24be53-b8ab-4fec-8618-5f0914b1653d" />
+<img width="883" height="643" alt="TCPIP delete功能" src="https://github.com/user-attachments/assets/bba76ddf-d436-4338-ae5b-43287a66285d" />
+<img width="816" height="657" alt="TCPIP add功能" src="https://github.com/user-attachments/assets/3a4d78b8-3e66-4e35-bf12-9153b2a7127e" />
 
 
 ## 未來改進方向  
