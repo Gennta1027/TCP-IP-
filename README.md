@@ -54,7 +54,12 @@ Server → Client：choose_category（提示選類）、question（推送題目�
 	- Python 3.7+  
 	
 ## 測試結果:  
-[放入測試截圖與數據]  
+<img width="589" height="127" alt="斷線與新玩家連線成功" src="https://github.com/user-attachments/assets/95a48906-fe8d-4f78-9893-215c6255c9e0" />
+<img width="457" height="94" alt="搶答成功" src="https://github.com/user-attachments/assets/2257a68b-f642-4b5d-952d-6be3a7ba464c" />
+<img width="464" height="137" alt="搶答失敗" src="https://github.com/user-attachments/assets/79d5a2c9-c4eb-4176-847d-3485c18d80b2" />
+<img width="427" height="134" alt="答錯與超時" src="https://github.com/user-attachments/assets/8a799287-cd73-4175-8a04-e1e62f56743b" />
+<img width="834" height="269" alt="連線成功與選定單字種類" src="https://github.com/user-attachments/assets/7a24be53-b8ab-4fec-8618-5f0914b1653d" />
+
 
 ## 未來改進方向  
 - 支援多房間並行對戰
