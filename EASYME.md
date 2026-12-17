@@ -20,7 +20,8 @@
 	- 對戰結束自動統計得分、判定勝負並條列雙方錯題與錯誤作答內容
   
 ## 系統架構  
-<img width="864" height="1152" alt="專題流程圖" src="https://github.com/user-attachments/assets/3aacd672-20fc-4b3d-91fe-2bf21bf2ca23" />
+<img width="2688" height="1512" alt="Gemini_Generated_Image" src="https://github.com/user-attachments/assets/dbaaea14-fcdb-47d8-87a4-d6ef81ba25ae" />
+
 
 ## 協定設計  
 ### 訊息格式與黏包處理	  
