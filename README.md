@@ -24,14 +24,21 @@
   
 ## 系統架構  
 - 專案目錄與模組職責  
-	- QuizArena/server/server.py：伺服器核心程式，包含三個主要類別：  
-	- QuizServer：負責建立 TCP 監聽（SOCK_STREAM）、管理大廳等待席位（waiting）與目前對戰房間（room），並為每位連入的玩家建立獨立處理執行緒。  
-	- MatchRoom：負責單場 1v1 對戰的狀態管理，包含單調時鐘計時（time.monotonic()）、回合同步事件（threading.Event）、搶答競爭鎖定（threading.Lock）、斷線偵測與賽後結算。  
-	- ClientConn：封裝玩家名稱與 Socket 連線，透過獨立的 send_lock 確保多執行緒同時發送封包時不會產生資料交錯。  
-- QuizArena/server/protocol.py：定義應用層通訊協定與封包收發函式 send_json() 及 recv_json()。  
-- QuizArena/server/word_manager.py：包含 WordManager（執行緒安全的題庫載入、新增存檔、不重複隨機抽題與出題次數統計）與 MatchResult（即時計分、錯題去重記錄與勝負結算摘要）。  
-- QuizArena/client/client.py：玩家端程式，採雙執行緒架構，主執行緒負責讀取鍵盤輸入並解析指令，背景執行緒 listener 持續監聽並顯示伺服器推播的訊息。  
-- QuizArena/data/words.json：JSON 格式的單字題庫檔，內建 algorithm、cost、finish、variable、internet 等 10 組初始單字與中文釋義。
+	- QuizArena/server/server.py為伺服器核心程式，包含三個主要類別：  
+	- QuizServer：  
+   		負責建立 TCP 監聽（SOCK_STREAM）、管理大廳等待席位（waiting）與目前對戰房間（room），並為每位連入的玩家建立獨立處理執行緒。  
+	- MatchRoom：  
+   		負責單場 1v1 對戰的狀態管理，包含單調時鐘計時（time.monotonic()）、回合同步事件（threading.Event）、搶答競爭鎖定（threading.Lock）、斷線偵測與賽後結算。  
+	- ClientConn：  
+   		封裝玩家名稱與 Socket 連線，透過獨立的 send_lock 確保多執行緒同時發送封包時不會產生資料交錯。  
+- QuizArena/server/protocol.py：  
+  		定義應用層通訊協定與封包收發函式 send_json() 及 recv_json()。  
+- QuizArena/server/word_manager.py：  
+  		包含 WordManager（執行緒安全的題庫載入、新增存檔、不重複隨機抽題與出題次數統計）與 MatchResult（即時計分、錯題去重記錄與勝負結算摘要）。  
+- QuizArena/client/client.py：  
+  		玩家端程式，採雙執行緒架構，主執行緒負責讀取鍵盤輸入並解析指令，背景執行緒 listener 持續監聽並顯示伺服器推播的訊息。  
+- QuizArena/data/words.json：  
+  		JSON 格式的單字題庫檔，內建 algorithm、cost、finish、variable、internet 等 10 組初始單字與中文釋義。
 ## 系統運作流程圖  
 <img width="2688" height="1512" alt="流程圖" src="https://github.com/user-attachments/assets/d30cb740-c478-4b0d-b795-de48649f5850" />
 
