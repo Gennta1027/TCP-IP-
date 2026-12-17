@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""1v1 單字搶答客戶端（支援賽前選種類、新增/刪除指定種類單字）"""
+"""1v1 單字搶答客戶端（支援賽前選種類、新增/刪除指定種類單字、安全退出）"""
 
 # ==========================================
 # 【可在此直接修改預設伺服器 IP 與 PORT】
@@ -137,7 +137,7 @@ def main() -> None:
     threading.Thread(target=listener, args=(sock, stop, box), daemon=True).start()
 
     box.print_msg(
-        "已連線！直接打字搶答 | '/add 單字|中文[|1/2/3]' 新增 | '/del 單字[|1/2/3]' 刪除 | '/stats' 統計 | '/quit' 離開"
+        "已連線！直接打字搶答 | '/add 單字|中文|[1/2/3]' 新增 | '/del 單字|[1/2/3]' 刪除 | '/stats' 統計 | '/quit' 離開"
     )
 
     try:
@@ -156,13 +156,16 @@ def main() -> None:
                     if not line:
                         continue
                     if line.lower() == "/quit":
+                        try:
+                            send_json(sock, {"type": "quit"})
+                        except OSError:
+                            pass
                         stop.set()
                         break
                     if line.lower() == "/stats":
                         send_json(sock, {"type": "stats"})
                         continue
                     if line.startswith("/add "):
-                        # 格式：/add 單字|中文釋義[|1(天氣)/2(生物)/3(電子產品)]
                         parts = [x.strip() for x in line[5:].split("|", 2)]
                         if len(parts) >= 2 and parts[0] and parts[1]:
                             payload = {
@@ -175,11 +178,10 @@ def main() -> None:
                             send_json(sock, payload)
                         else:
                             box.print_msg(
-                                "[提示] 用法：/add 單字|中文釋義[|1(天氣)/2(生物)/3(電子產品)]"
+                                "[提示] 用法：/add 單字|中文釋義|[1(天氣)/2(生物)/3(電子產品)]"
                             )
                         continue
                     if line.startswith("/del "):
-                        # 格式：/del 單字[|1(天氣)/2(生物)/3(電子產品)]
                         parts = [x.strip() for x in line[5:].split("|", 1)]
                         word = parts[0] if parts else ""
                         if word:
@@ -192,7 +194,7 @@ def main() -> None:
                             send_json(sock, payload)
                         else:
                             box.print_msg(
-                                "[提示] 用法：/del 單字[|1(天氣)/2(生物)/3(電子產品)]"
+                                "[提示] 用法：/del 單字|[1(天氣)/2(生物)/3(電子產品)]"
                             )
                         continue
 
