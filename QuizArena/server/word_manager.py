@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""單字庫管理、統計與對戰結算"""
+"""三分類單字庫管理、動態新增/刪除、統計與對戰結算"""
 
 import json
 import os
@@ -7,67 +7,156 @@ import random
 import threading
 from typing import Any, Dict, List
 
+CATEGORIES: Dict[str, str] = {
+    "weather": "天氣",
+    "biology": "生物",
+    "electronics": "電子產品",
+}
+
+DEFAULT_WORDS_DATA: Dict[str, List[Dict[str, str]]] = {
+    "weather": [
+        {"word": "humidity", "meaning": "濕度"},
+        {"word": "typhoon", "meaning": "颱風"},
+        {"word": "forecast", "meaning": "氣象預報"},
+        {"word": "drizzle", "meaning": "毛毛雨"},
+        {"word": "thunderstorm", "meaning": "雷雨；雷暴"},
+        {"word": "breeze", "meaning": "微風"},
+        {"word": "drought", "meaning": "乾旱"},
+        {"word": "frost", "meaning": "霜；結霜"},
+        {"word": "barometer", "meaning": "氣壓計"},
+        {"word": "overcast", "meaning": "陰天的；密雲的"},
+    ],
+    "biology": [
+        {"word": "photosynthesis", "meaning": "光合作用"},
+        {"word": "ecosystem", "meaning": "生態系統"},
+        {"word": "chromosome", "meaning": "染色體"},
+        {"word": "organism", "meaning": "生物體；有機體"},
+        {"word": "evolution", "meaning": "演化；進化"},
+        {"word": "enzyme", "meaning": "酵素；酶"},
+        {"word": "habitat", "meaning": "棲息地"},
+        {"word": "metabolism", "meaning": "新陳代謝"},
+        {"word": "membrane", "meaning": "細胞膜；膜"},
+        {"word": "species", "meaning": "物種"},
+    ],
+    "electronics": [
+        {"word": "capacitor", "meaning": "電容器"},
+        {"word": "transistor", "meaning": "電晶體"},
+        {"word": "resistor", "meaning": "電阻器"},
+        {"word": "microcontroller", "meaning": "微控制器"},
+        {"word": "sensor", "meaning": "感測器"},
+        {"word": "circuit", "meaning": "電路"},
+        {"word": "voltage", "meaning": "電壓"},
+        {"word": "oscilloscope", "meaning": "示波器"},
+        {"word": "inductor", "meaning": "電感器"},
+        {"word": "firmware", "meaning": "韌體"},
+    ],
+}
+
 
 class WordManager:
     def __init__(self, json_path: str = "data/words.json") -> None:
         self.json_path = json_path
         self.lock = threading.Lock()
-        self.words: List[Dict[str, str]] = []
+        self.categories: Dict[str, List[Dict[str, str]]] = {}
         self.stats: Dict[str, int] = {}
         self.reload()
 
-    def reload(self) -> int:
+    def reload(self) -> None:
         with self.lock:
             if not os.path.exists(self.json_path):
                 folder = os.path.dirname(self.json_path)
                 if folder:
                     os.makedirs(folder, exist_ok=True)
-                self.words = [{"word": "socket", "meaning": "通訊端"}]
+                self.categories = {
+                    k: [dict(x) for x in v] for k, v in DEFAULT_WORDS_DATA.items()
+                }
                 self._save_unlocked()
             else:
                 with open(self.json_path, "r", encoding="utf-8") as f:
                     raw = json.load(f)
-                self.words = [
-                    {
-                        "word": str(item["word"]).strip(),
-                        "meaning": str(item["meaning"]).strip(),
-                    }
-                    for item in raw
-                    if item.get("word") and item.get("meaning")
-                ]
-            for item in self.words:
-                self.stats.setdefault(item["word"].lower(), 0)
-            return len(self.words)
+
+                parsed: Dict[str, List[Dict[str, str]]] = {}
+                for cat in CATEGORIES:
+                    items = raw.get(cat, []) if isinstance(raw, dict) else []
+                    parsed[cat] = [
+                        {
+                            "word": str(it["word"]).strip(),
+                            "meaning": str(it["meaning"]).strip(),
+                        }
+                        for it in items
+                        if isinstance(it, dict) and it.get("word") and it.get("meaning")
+                    ]
+                self.categories = parsed
+
+            for items in self.categories.values():
+                for it in items:
+                    self.stats.setdefault(it["word"].lower(), 0)
 
     def _save_unlocked(self) -> None:
         folder = os.path.dirname(self.json_path)
         if folder:
             os.makedirs(folder, exist_ok=True)
         with open(self.json_path, "w", encoding="utf-8") as f:
-            json.dump(self.words, f, ensure_ascii=False, indent=2)
+            json.dump(self.categories, f, ensure_ascii=False, indent=2)
 
-    def add_word(self, word: str, meaning: str) -> Dict[str, Any]:
+    def category_count(self, category: str) -> int:
+        with self.lock:
+            return len(self.categories.get(category, []))
+
+    def add_word(self, word: str, meaning: str, category: str = "weather") -> Dict[str, Any]:
+        cat = category if category in CATEGORIES else "weather"
         w = word.strip()
         m = meaning.strip()
         if not w or not m:
             return {"ok": False, "msg": "單字與中文釋義不可為空"}
 
         with self.lock:
-            for item in self.words:
+            bucket = self.categories.setdefault(cat, [])
+            for item in bucket:
                 if item["word"].lower() == w.lower():
-                    return {"ok": False, "msg": f"'{w}' 已在單字庫中"}
-            self.words.append({"word": w, "meaning": m})
+                    return {"ok": False, "msg": f"'{w}' 已在 [{CATEGORIES[cat]}] 單字庫中"}
+            bucket.append({"word": w, "meaning": m})
             self.stats.setdefault(w.lower(), 0)
             self._save_unlocked()
-            return {"ok": True, "msg": f"已新增 '{w}'（共 {len(self.words)} 題）"}
+            return {
+                "ok": True,
+                "msg": f"已新增 '{w}' 到 [{CATEGORIES[cat]}]（該類共 {len(bucket)} 題）",
+            }
 
-    def pick_question(self, used: set) -> Dict[str, str]:
+    def remove_word(self, word: str, category: str = "weather") -> Dict[str, Any]:
+        """刪除指定種類中的單字並同步儲存 JSON"""
+        cat = category if category in CATEGORIES else "weather"
+        w = word.strip()
+        if not w:
+            return {"ok": False, "msg": "請輸入要刪除的英文單字"}
+
         with self.lock:
-            if not self.words:
-                raise ValueError("單字庫為空")
-            pool = [w for w in self.words if w["word"].lower() not in used]
+            bucket = self.categories.get(cat, [])
+            for idx, item in enumerate(bucket):
+                if item["word"].lower() == w.lower():
+                    removed = bucket.pop(idx)
+                    self._save_unlocked()
+                    return {
+                        "ok": True,
+                        "msg": f"已從 [{CATEGORIES[cat]}] 刪除 '{removed['word']}'（該類剩餘 {len(bucket)} 題）",
+                    }
+            return {"ok": False, "msg": f"[{CATEGORIES[cat]}] 單字庫中找不到 '{w}'"}
+
+    def pick_question(self, category: str, used: set) -> Dict[str, str]:
+        cat = category if category in CATEGORIES else "weather"
+        with self.lock:
+            bucket = self.categories.get(cat, [])
+            if not bucket:
+                for fallback_list in self.categories.values():
+                    if fallback_list:
+                        bucket = fallback_list
+                        break
+            if not bucket:
+                raise ValueError("所有單字庫皆為空")
+
+            pool = [w for w in bucket if w["word"].lower() not in used]
             if not pool:
-                pool = list(self.words)
+                pool = list(bucket)
             chosen = dict(random.choice(pool))
             self.stats[chosen["word"].lower()] = self.stats.get(chosen["word"].lower(), 0) + 1
             return chosen

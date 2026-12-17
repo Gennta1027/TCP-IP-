@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""1v1 英文單字搶答伺服器"""
+"""1v1 英文單字搶答伺服器（天氣 / 生物 / 電子產品 各 10 題）"""
 
 # ==========================================
 # 【可在此直接修改預設 IP 與 PORT】
-# DEFAULT_HOST = "0.0.0.0"  # 0.0.0.0 表示允許同區網其他電腦連線；本機測試可用 "127.0.0.1"
+# DEFAULT_HOST = "0.0.0.0"  # 0.0.0.0 允許同區網其他電腦連線；本機測試可用 "127.0.0.1"
 # DEFAULT_PORT = 1060       # 預設埠號 1060
 # ==========================================
 DEFAULT_HOST = "0.0.0.0"
@@ -17,14 +17,27 @@ import time
 from typing import List, Optional
 
 from server.protocol import recv_json, send_json
-from server.word_manager import MatchResult, WordManager
+from server.word_manager import CATEGORIES, MatchResult, WordManager
 
-ROUND_SEC = 30
-TOTAL_SEC = 210
+ROUND_SEC = 15
+TOTAL_SEC = 180
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_DATA_FILE = os.path.join(BASE_DIR, "data", "words.json")
 DEFAULT_LOG_FILE = os.path.join(BASE_DIR, "server.log")
+
+CAT_ALIASES = {
+    "1": "weather",
+    "weather": "weather",
+    "天氣": "weather",
+    "2": "biology",
+    "biology": "biology",
+    "生物": "biology",
+    "3": "electronics",
+    "electronics": "electronics",
+    "電子": "electronics",
+    "電子產品": "electronics",
+}
 
 
 def init_logger(log_path: str = DEFAULT_LOG_FILE) -> logging.Logger:
@@ -59,15 +72,26 @@ class ClientConn:
 
 
 class MatchRoom:
-    def __init__(self, p1: ClientConn, p2: ClientConn, wm: WordManager, logger: logging.Logger, done_cb) -> None:
+    def __init__(
+        self,
+        p1: ClientConn,
+        p2: ClientConn,
+        wm: WordManager,
+        logger: logging.Logger,
+        done_cb,
+    ) -> None:
         self.players: List[ClientConn] = [p1, p2]
         self.wm = wm
         self.logger = logger
         self.done_cb = done_cb
 
         self.lock = threading.Lock()
+        self.category_event = threading.Event()
         self.round_done = threading.Event()
         self.game_done = threading.Event()
+
+        self.category: str = "weather"
+        self.waiting_for_category: bool = True
 
         self.result = MatchResult(p1.name, p2.name)
         self.used_words = set()
@@ -83,14 +107,61 @@ class MatchRoom:
     def left_sec(self) -> int:
         return max(0, int(TOTAL_SEC - (time.monotonic() - self.start_ts)))
 
+    def _select_category_locked(self, player_name: str, choice_text: str) -> None:
+        """呼叫前必須已經持有 self.lock"""
+        chosen_cat = CAT_ALIASES.get(choice_text.strip().lower())
+        sender = next((p for p in self.players if p.name == player_name), None)
+        if not self.waiting_for_category:
+            return
+
+        if not chosen_cat:
+            if sender:
+                sender.send(
+                    {
+                        "type": "info",
+                        "message": "請輸入 1、2 或 3 選擇單字種類（1: 天氣 / 2: 生物 / 3: 電子產品）",
+                    }
+                )
+            return
+
+        self.category = chosen_cat
+        self.waiting_for_category = False
+        self.category_event.set()
+
     def run(self) -> None:
         self.wm.reload()
+        cat_menu = (
+            f"兩位玩家已連線！請輸入數字選擇單字種類：\n"
+            f"  1. {CATEGORIES['weather']}（{self.wm.category_count('weather')} 題）\n"
+            f"  2. {CATEGORIES['biology']}（{self.wm.category_count('biology')} 題）\n"
+            f"  3. {CATEGORIES['electronics']}（{self.wm.category_count('electronics')} 題）"
+        )
+        self.players[0].send({"type": "choose_category", "message": cat_menu})
+        self.players[1].send(
+            {"type": "info", "message": f"兩位玩家已連線！等待 {self.players[0].name} 選擇單字種類..."}
+        )
+
+        while not self.category_event.is_set() and not self.game_done.is_set():
+            self.category_event.wait(timeout=0.5)
+
+        if self.game_done.is_set():
+            return
+
+        cat_label = CATEGORIES[self.category]
         self.start_ts = time.monotonic()
-        self.logger.info("Match start: %s vs %s", self.players[0].name, self.players[1].name)
+        self.logger.info(
+            "Match start: %s vs %s | category=%s",
+            self.players[0].name,
+            self.players[1].name,
+            self.category,
+        )
         self.broadcast(
             {
                 "type": "info",
-                "message": "對戰開始！總限時 3 分鐘，每題 15 秒，答錯可重複作答，先答對得 1 分！",
+                "message": (
+                    f"單字種類【{cat_label}】選定！對戰開始！"
+                    f"總限時 3 分鐘，每題 15 秒，答錯可重複作答，先答對得 1 分！"
+                ),
             }
         )
 
@@ -106,14 +177,14 @@ class MatchRoom:
                 self._end("3 分鐘時間到！")
                 break
 
-            self.game_done.wait(timeout=min(0.5, float(self.left_sec())))
+            self.game_done.wait(timeout=min(0.3, float(self.left_sec())))
 
     def _play_round(self, remain: int) -> None:
         with self.lock:
             if self.game_done.is_set():
                 return
             self.round_no += 1
-            q = self.wm.pick_question(self.used_words)
+            q = self.wm.pick_question(self.category, self.used_words)
             self.used_words.add(q["word"].lower())
             self.current_q = q
             self.solved = False
@@ -124,6 +195,7 @@ class MatchRoom:
             {
                 "type": "question",
                 "round": self.round_no,
+                "category": CATEGORIES[self.category],
                 "meaning": q["meaning"],
                 "round_sec": limit,
                 "total_left": remain,
@@ -161,9 +233,13 @@ class MatchRoom:
         sender = next((p for p in self.players if p.name == player_name), None)
 
         with self.lock:
+            if self.waiting_for_category:
+                self._select_category_locked(player_name, ans)
+                return
+
             if self.game_done.is_set() or self.current_q is None or self.solved:
                 if sender:
-                    sender.send({"type": "info", "message": "目前不在作答時間內。"})
+                    sender.send({"type": "info", "message": "目前不在作答時間內，請等下一題。"})
                 return
 
             target = self.current_q["word"]
@@ -206,6 +282,7 @@ class MatchRoom:
                 return
             self.game_done.set()
             self.round_done.set()
+            self.category_event.set()
             summary = self.result.summary()
 
         self.logger.info("Game over (%s): %s", reason, summary)
@@ -229,7 +306,7 @@ class QuizServer:
         srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         srv.bind((self.host, self.port))
         srv.listen(16)
-        self.logger.info("Server listening on %s:%d (words=%d)", self.host, self.port, len(self.wm.words))
+        self.logger.info("Server listening on %s:%d", self.host, self.port)
         try:
             while True:
                 conn, addr = srv.accept()
@@ -285,10 +362,31 @@ class QuizServer:
                     if cur:
                         cur.guess(player.name, str(msg.get("text", "")))
                     else:
-                        player.send({"type": "info", "message": "目前不在對戰中。"})
+                        player.send({"type": "info", "message": "等待另一位玩家加入或對戰尚未開始。"})
 
                 elif mtype == "add_word":
-                    res = self.wm.add_word(str(msg.get("word", "")), str(msg.get("meaning", "")))
+                    with self.lock:
+                        cur = self.room
+                    raw_cat = str(msg.get("category", "")).strip().lower()
+                    target_cat = CAT_ALIASES.get(raw_cat) or (cur.category if cur else "weather")
+                    res = self.wm.add_word(
+                        str(msg.get("word", "")),
+                        str(msg.get("meaning", "")),
+                        category=target_cat,
+                    )
+                    self.logger.info("add_word by %s: %s", player.name, res["msg"])
+                    player.send({"type": "info", "message": res["msg"]})
+
+                elif mtype == "del_word":
+                    with self.lock:
+                        cur = self.room
+                    raw_cat = str(msg.get("category", "")).strip().lower()
+                    target_cat = CAT_ALIASES.get(raw_cat) or (cur.category if cur else "weather")
+                    res = self.wm.remove_word(
+                        str(msg.get("word", "")),
+                        category=target_cat,
+                    )
+                    self.logger.info("del_word by %s: %s", player.name, res["msg"])
                     player.send({"type": "info", "message": res["msg"]})
 
                 elif mtype == "stats":
