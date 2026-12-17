@@ -1,3 +1,4 @@
+<img width="463" height="259" alt="對戰結果" src="https://github.com/user-attachments/assets/eca73a14-27b7-4eda-808a-87a22458ea4a" />
 # 專題名稱：猜字競技場
 
 ## 作者:   
