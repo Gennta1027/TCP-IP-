@@ -1,23 +1,38 @@
 {
-  "network": [
-    { "word": "protocol", "meaning": "通訊協定" },
-    { "word": "latency", "meaning": "延遲時間" },
-    { "word": "socket", "meaning": "通訊端" },
-    { "word": "packet", "meaning": "封包" },
-    { "word": "firewall", "meaning": "防火牆" }
+  "weather": [
+    { "word": "humidity", "meaning": "濕度" },
+    { "word": "typhoon", "meaning": "颱風" },
+    { "word": "forecast", "meaning": "氣象預報" },
+    { "word": "drizzle", "meaning": "毛毛雨" },
+    { "word": "thunderstorm", "meaning": "雷雨；雷暴" },
+    { "word": "breeze", "meaning": "微風" },
+    { "word": "drought", "meaning": "乾旱" },
+    { "word": "frost", "meaning": "霜；結霜" },
+    { "word": "barometer", "meaning": "氣壓計" },
+    { "word": "overcast", "meaning": "陰天的；密雲的" }
   ],
-  "programming": [
-    { "word": "algorithm", "meaning": "演算法" },
-    { "word": "variable", "meaning": "變數" },
-    { "word": "recursion", "meaning": "遞迴" },
-    { "word": "pointer", "meaning": "指標" },
-    { "word": "thread", "meaning": "執行緒" }
+  "biology": [
+    { "word": "photosynthesis", "meaning": "光合作用" },
+    { "word": "ecosystem", "meaning": "生態系統" },
+    { "word": "chromosome", "meaning": "染色體" },
+    { "word": "organism", "meaning": "生物體；有機體" },
+    { "word": "evolution", "meaning": "演化；進化" },
+    { "word": "enzyme", "meaning": "酵素；酶" },
+    { "word": "habitat", "meaning": "棲息地" },
+    { "word": "metabolism", "meaning": "新陳代謝" },
+    { "word": "membrane", "meaning": "細胞膜；膜" },
+    { "word": "species", "meaning": "物種" }
   ],
-  "daily": [
-    { "word": "schedule", "meaning": "行程表；排程" },
-    { "word": "habit", "meaning": "習慣" },
-    { "word": "discipline", "meaning": "自律；紀律" },
-    { "word": "efficient", "meaning": "有效率的" },
-    { "word": "prepare", "meaning": "準備" }
+  "electronics": [
+    { "word": "capacitor", "meaning": "電容器" },
+    { "word": "transistor", "meaning": "電晶體" },
+    { "word": "resistor", "meaning": "電阻器" },
+    { "word": "microcontroller", "meaning": "微控制器" },
+    { "word": "sensor", "meaning": "感測器" },
+    { "word": "circuit", "meaning": "電路" },
+    { "word": "voltage", "meaning": "電壓" },
+    { "word": "oscilloscope", "meaning": "示波器" },
+    { "word": "inductor", "meaning": "電感器" },
+    { "word": "firmware", "meaning": "韌體" }
   ]
 }
