@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""1v1 英文單字搶答伺服器（天氣 / 生物 / 電子產品 各 10 題）"""
+"""1v1 英文單字搶答伺服器（支援賽前選種類、單字加減、玩家退出後保留另一位續等）"""
 
 # ==========================================
 # 【可在此直接修改預設 IP 與 PORT】
@@ -271,10 +271,37 @@ class MatchRoom:
                     )
 
     def disconnect(self, player_name: str) -> None:
+        """任一方退出時：結束本局，通知並保留另一位玩家回到等待大廳"""
         with self.lock:
             if self.game_done.is_set():
                 return
-        self._end(f"玩家 {player_name} 斷線，對戰結束")
+            self.game_done.set()
+            self.round_done.set()
+            self.category_event.set()
+            remainers = [
+                p for p in self.players
+                if p.name != player_name and p.alive
+            ]
+
+        self.logger.info(
+            "Player %s left match; remainers=%s",
+            player_name,
+            [p.name for p in remainers],
+        )
+
+        for r in remainers:
+            r.send(
+                {
+                    "type": "info",
+                    "message": (
+                        f"玩家 {player_name} 已退出，本局提前結束。"
+                        "你已回到等待大廳，繼續等待新玩家加入..."
+                    ),
+                }
+            )
+
+        if callable(self.done_cb):
+            self.done_cb(self, remainers)
 
     def _end(self, reason: str) -> None:
         with self.lock:
@@ -288,7 +315,7 @@ class MatchRoom:
         self.logger.info("Game over (%s): %s", reason, summary)
         self.broadcast({"type": "game_over", "reason": reason, **summary})
         if callable(self.done_cb):
-            self.done_cb(self)
+            self.done_cb(self, [])
 
 
 class QuizServer:
@@ -316,10 +343,18 @@ class QuizServer:
         finally:
             srv.close()
 
-    def _room_done(self, room: MatchRoom) -> None:
+    def _room_done(self, room: MatchRoom, remainers: Optional[List[ClientConn]] = None) -> None:
         with self.lock:
             if self.room is room:
                 self.room = None
+            if remainers:
+                alive_remainers = [p for p in remainers if p.alive]
+                if alive_remainers and self.waiting is None:
+                    self.waiting = alive_remainers[0]
+                    self.logger.info(
+                        "%s returned to lobby waiting for next player",
+                        self.waiting.name,
+                    )
 
     def _handle_client(self, conn: socket.socket, addr) -> None:
         buf = bytearray()
@@ -355,6 +390,9 @@ class QuizServer:
             while player.alive:
                 msg = recv_json(conn, buf)
                 mtype = msg.get("type")
+
+                if mtype == "quit":
+                    break
 
                 if mtype == "answer":
                     with self.lock:
@@ -399,12 +437,13 @@ class QuizServer:
         finally:
             if player is not None:
                 player.alive = False
+                cur_room = None
                 with self.lock:
                     if self.waiting is player:
                         self.waiting = None
-                    cur = self.room
-                if cur is not None:
-                    cur.disconnect(player.name)
+                    cur_room = self.room
+                if cur_room is not None:
+                    cur_room.disconnect(player.name)
             try:
                 conn.close()
             except OSError:

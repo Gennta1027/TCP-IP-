@@ -124,7 +124,6 @@ class WordManager:
             }
 
     def remove_word(self, word: str, category: str = "weather") -> Dict[str, Any]:
-        """刪除指定種類中的單字並同步儲存 JSON"""
         cat = category if category in CATEGORIES else "weather"
         w = word.strip()
         if not w:
