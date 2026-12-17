@@ -31,6 +31,7 @@
 - QuizArena/client/client.py：玩家端程式，採雙執行緒架構，主執行緒負責讀取鍵盤輸入並解析指令，背景執行緒 listener 持續監聽並顯示伺服器推播的訊息。  
 - QuizArena/data/words.json：JSON 格式的單字題庫檔，內建 algorithm、cost、finish、variable、internet 等 10 組初始單字與中文釋義。
 ## 系統運作流程圖  
+<img width="2688" height="1512" alt="流程圖" src="https://github.com/user-attachments/assets/d30cb740-c478-4b0d-b795-de48649f5850" />
 
 ## 協定設計  
 	1. 訊息格式與黏包處理	  
