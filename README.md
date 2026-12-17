@@ -60,7 +60,6 @@ Server → Client：choose_category（提示選類）、question（推送題目�
 <img width="427" height="134" alt="答錯與超時" src="https://github.com/user-attachments/assets/8a799287-cd73-4175-8a04-e1e62f56743b" />
 <img width="834" height="269" alt="連線成功與選定單字種類" src="https://github.com/user-attachments/assets/7a24be53-b8ab-4fec-8618-5f0914b1653d" />
 <img width="883" height="643" alt="TCPIP delete功能" src="https://github.com/user-attachments/assets/bba76ddf-d436-4338-ae5b-43287a66285d" />
-delete功能
 <img width="816" height="657" alt="TCPIP add功能" src="https://github.com/user-attachments/assets/3a4d78b8-3e66-4e35-bf12-9153b2a7127e" />
 <img width="463" height="259" alt="對戰結果" src="https://github.com/user-attachments/assets/eca73a14-27b7-4eda-808a-87a22458ea4a" />
 <img width="705" height="40" alt="TCPIP stats功能" src="https://github.com/user-attachments/assets/65062bb8-dde1-489d-843c-23268c42cff9" />
