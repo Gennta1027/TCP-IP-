@@ -54,16 +54,32 @@ Server → Client：choose_category（提示選類）、question（推送題目�
 	- Python 3.7+  
 	
 ## 測試結果:  
-<img width="589" height="127" alt="斷線與新玩家連線成功" src="https://github.com/user-attachments/assets/95a48906-fe8d-4f78-9893-215c6255c9e0" />
-<img width="457" height="94" alt="搶答成功" src="https://github.com/user-attachments/assets/2257a68b-f642-4b5d-952d-6be3a7ba464c" />
-<img width="464" height="137" alt="搶答失敗" src="https://github.com/user-attachments/assets/79d5a2c9-c4eb-4176-847d-3485c18d80b2" />
-<img width="427" height="134" alt="答錯與超時" src="https://github.com/user-attachments/assets/8a799287-cd73-4175-8a04-e1e62f56743b" />
-<img width="834" height="269" alt="連線成功與選定單字種類" src="https://github.com/user-attachments/assets/7a24be53-b8ab-4fec-8618-5f0914b1653d" />
-<img width="883" height="643" alt="TCPIP delete功能" src="https://github.com/user-attachments/assets/bba76ddf-d436-4338-ae5b-43287a66285d" />
-<img width="816" height="657" alt="TCPIP add功能" src="https://github.com/user-attachments/assets/3a4d78b8-3e66-4e35-bf12-9153b2a7127e" />
-<img width="463" height="259" alt="對戰結果" src="https://github.com/user-attachments/assets/eca73a14-27b7-4eda-808a-87a22458ea4a" />
-<img width="705" height="40" alt="TCPIP stats功能" src="https://github.com/user-attachments/assets/65062bb8-dde1-489d-843c-23268c42cff9" />
+玩家連線成功  
+<img width="834" height="269" alt="連線成功與選定單字種類" src="https://github.com/user-attachments/assets/7a24be53-b8ab-4fec-8618-5f0914b1653d" />  
+  
+搶答成功  
+<img width="457" height="94" alt="搶答成功" src="https://github.com/user-attachments/assets/2257a68b-f642-4b5d-952d-6be3a7ba464c" />  
+  
+搶答失敗  
+<img width="464" height="137" alt="搶答失敗" src="https://github.com/user-attachments/assets/79d5a2c9-c4eb-4176-847d-3485c18d80b2" />  
+  
+雙方玩家未答題成功  
+<img width="427" height="134" alt="答錯與超時" src="https://github.com/user-attachments/assets/8a799287-cd73-4175-8a04-e1e62f56743b" />  
+  
+斷線與重新連結  
+<img width="589" height="127" alt="斷線與新玩家連線成功" src="https://github.com/user-attachments/assets/95a48906-fe8d-4f78-9893-215c6255c9e0" />  
+  
+對戰結果  
+<img width="463" height="259" alt="對戰結果" src="https://github.com/user-attachments/assets/eca73a14-27b7-4eda-808a-87a22458ea4a" />  
 
+玩家增加單字  
+<img width="816" height="657" alt="TCPIP add功能" src="https://github.com/user-attachments/assets/3a4d78b8-3e66-4e35-bf12-9153b2a7127e" />  
+
+玩家刪除單字  
+<img width="883" height="643" alt="TCPIP delete功能" src="https://github.com/user-attachments/assets/bba76ddf-d436-4338-ae5b-43287a66285d" />  
+  
+玩家查詢出現最多次的單字  
+<img width="705" height="40" alt="TCPIP stats功能" src="https://github.com/user-attachments/assets/65062bb8-dde1-489d-843c-23268c42cff9" />  
 ## 未來改進方向  
 - 支援多房間並行對戰
 - 統一前後端計時參數顯示
