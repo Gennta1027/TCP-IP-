@@ -5,3 +5,7 @@ client
 python -m client.client
 
 IP 192.168.251.154
+/add apple|蘋果[1]
+/del apple|蘋果[1]
+/stats
+/quit
