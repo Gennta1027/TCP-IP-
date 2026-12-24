@@ -82,6 +82,7 @@ Server → Client：choose_category（提示選類）、question（推送題目�
 <img width="705" height="40" alt="TCPIP stats功能" src="https://github.com/user-attachments/assets/65062bb8-dde1-489d-843c-23268c42cff9" />  
 ## 未來改進方向  
 - 支援多房間並行對戰
+- 支援重複對戰
 - 統一前後端計時參數顯示
 - 擴充題庫難度分級與字母提示
 - 圖形化使用者介面（GUI）
